@@ -12,8 +12,8 @@ redis_client = redis.Redis(
     decode_responses=True
 )
 
-st.set_page_config(page_title="VisaGuard Dashboard", layout="wide")
-st.title("🛡️ VisaGuard – Live Fraud Monitor")
+st.set_page_config(page_title="Credit card fraud Dashboard", layout="wide")
+st.title("🛡️ Credit card fraud – Live Fraud Monitor")
 st.caption("Real-time fraud decisions (Kafka + Redis + ML)")
 
 # Fetch recent fraud decisions

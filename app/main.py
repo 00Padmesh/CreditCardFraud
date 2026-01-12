@@ -3,12 +3,12 @@ from app.schemas.transaction import TransactionRequest
 from app.services.kafka_producer import publish_transaction
 import uvicorn
 
-app = FastAPI(title="VisaGuard Fraud Detection System")
+app = FastAPI(title="Credit card Fraud Detection System")
 
 @app.get("/")
 def home():
     return {
-        "message": "VisaGuard API is running",
+        "message": "Credit card API is running",
         "mode": "event-driven"
     }
 

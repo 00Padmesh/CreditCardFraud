@@ -11,11 +11,11 @@ consumer = KafkaConsumer(
     bootstrap_servers="localhost:9092",
     auto_offset_reset="earliest",
     enable_auto_commit=True,
-    group_id="visaguard-fraud-consumer",
+    group_id="creditcard-fraud-consumer",
     value_deserializer=lambda v: json.loads(v.decode("utf-8")),
 )
 
-print("🚀 VisaGuard Fraud Consumer started. Waiting for transactions...")
+print("🚀 creditcard Fraud Consumer started. Waiting for transactions...")
 
 
 def check_velocity(user_id: str) -> bool:

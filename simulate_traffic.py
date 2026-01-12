@@ -10,7 +10,7 @@ DATA_PATH = "model_training/data/creditcard.csv"
 
 def simulate():
     print("-------------------------------------------------")
-    print("🚀  VisaGuard Traffic Simulator Starting...")
+    print("🚀  Credit card fraud detection Traffic Simulator Starting...")
     print("-------------------------------------------------")
 
     # 1. Load the dataset to get real transaction data
