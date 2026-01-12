@@ -1,31 +1,32 @@
 # 🛡️ Real-Time Credit Card Fraud Detection System
 
-This project is a real-time fraud detection system that simulates how banks detect suspicious credit card transactions using a combination of **rule-based checks**, **machine learning**, and **event-driven architecture**.
+A production-style **real-time credit card fraud detection system** that simulates how financial institutions detect suspicious transactions using a combination of **rule-based checks**, **machine learning**, and **event-driven architecture**.
 
-The system processes live transaction events, evaluates fraud risk asynchronously, and visualizes decisions on a real-time monitoring dashboard.
+The system processes live transaction events asynchronously, evaluates fraud risk, and visualizes decisions on a real-time monitoring dashboard.
 
 ---
 
 ## 🚀 Key Features
 
-* **Real-time transaction processing** using an event-driven architecture.
-* **Hybrid fraud detection** combining deterministic rules and ML-based risk scoring.
-* **Stateful fraud rules** (e.g., high transaction velocity detection) using **Redis**.
-* **Machine learning inference** using an **XGBoost** classifier.
-* **Live monitoring dashboard** to observe fraud decisions in real time.
+* **Real-time transaction processing** using an event-driven architecture
+* **Hybrid fraud detection** combining deterministic rules and ML-based risk scoring
+* **Stateful fraud rules** (e.g., transaction velocity detection) using **Redis**
+* **Machine learning inference** with an **XGBoost** classifier
+* **Live monitoring dashboard** for real-time observability
 
 ---
 
-## 🧠 How the System Works (High Level)
+## 🧠 How the System Works (High-Level Flow)
 
-1.  Transactions are sent to a **REST API**.
-2.  The API publishes transactions to **Kafka**.
-3.  A **fraud consumer** reads transactions asynchronously.
-4.  Fraud is evaluated using:
-    * **Redis-based behavioral rules**
-    * **An ML model** that assigns a fraud risk score
-5.  Final decisions are stored in **Redis**.
-6.  A **Streamlit dashboard** displays live fraud decisions.
+1. Client sends a transaction to a **REST API**
+2. API publishes the transaction event to **Kafka**
+3. A **fraud consumer** processes events asynchronously
+4. Fraud evaluation is performed using:
+
+   * **Redis-based behavioral rules**
+   * **ML model inference** (risk score)
+5. Final fraud decision is stored in **Redis**
+6. A **Streamlit dashboard** displays live decisions
 
 ---
 
@@ -39,81 +40,99 @@ graph TD;
     FraudConsumer -->|Read/Write State| Redis;
     FraudConsumer -->|Inference| ML_Model;
     FraudConsumer -->|Store Decision| Redis;
-    Streamlit -->|Read Decisions| Redis;```
+    Streamlit -->|Read Decisions| Redis;
+```
 
-🔍 Fraud Detection Logic
-A transaction is FLAGGED if:
+---
 
-The user performs more than 5 transactions within 60 seconds (velocity rule), OR
+## 🔍 Fraud Detection Logic
 
-The ML model assigns a high fraud probability.
+A transaction is **FLAGGED** if **any** of the following conditions are met:
 
-Otherwise, the transaction is APPROVED. Rules take priority over ML to ensure safety and explainability.
+* More than **5 transactions within 60 seconds** (velocity-based rule)
+* The **ML model predicts a high fraud probability**
 
-🤖 Machine Learning Layer
-Model: XGBoost Classifier
+Otherwise, the transaction is **APPROVED**.
 
-Training Data: Trained on historical credit card transaction data.
+> **Rule-based checks take priority over ML predictions** to ensure safety, interpretability, and deterministic behavior.
 
-Input features:
+---
 
-Transaction time
+## 🤖 Machine Learning Layer
 
-Transaction amount
+* **Model:** XGBoost Classifier
+* **Training Data:** Historical credit card transaction dataset
 
-Anonymized behavioral features (V1–V28)
+### Input Features
 
-Output: Probability of fraud (risk score).
+* Transaction timestamp
+* Transaction amount
+* Anonymized behavioral features (`V1`–`V28`)
 
-The ML model provides probabilistic insight, while rules handle known fraud patterns.
+### Output
 
-📊 Live Dashboard
-The Streamlit dashboard provides:
+* Fraud probability (risk score)
 
-Real-time transaction updates
+The ML model provides probabilistic insights, while rules handle well-known and high-confidence fraud patterns.
 
-Fraud decision status (Approved / Flagged)
+---
 
-Risk scores
+## 📊 Live Dashboard
 
-Visual monitoring for system behavior
+The **Streamlit dashboard** enables:
 
-🧰 Tech Stack
-Backend: Python, FastAPI
+* Real-time transaction updates
+* Fraud decision status (**Approved / Flagged**)
+* ML risk scores
+* Continuous system monitoring
 
-Streaming: Apache Kafka
+---
 
-State Management: Redis
+## 🧰 Tech Stack
 
-Machine Learning: XGBoost, scikit-learn
+| Layer            | Technology             |
+| ---------------- | ---------------------- |
+| Backend          | Python, FastAPI        |
+| Streaming        | Apache Kafka           |
+| State Management | Redis                  |
+| Machine Learning | XGBoost, scikit-learn  |
+| Dashboard        | Streamlit              |
+| Infrastructure   | Docker, Docker Compose |
 
-Dashboard: Streamlit
+---
 
-Infrastructure: Docker, Docker Compose
+## ▶️ Running the Project Locally
 
-▶️ Running the Project Locally
-1️⃣ Start Infrastructure (Kafka + Redis)
-Bash
+### 1️⃣ Start Infrastructure (Kafka + Redis)
 
+```bash
 docker compose up -d
-2️⃣ Start the API
-Bash
+```
 
+### 2️⃣ Start the API
+
+```bash
 uvicorn app.main:app --reload
-3️⃣ Start the Fraud Consumer
-Bash
+```
 
+### 3️⃣ Start the Fraud Consumer
+
+```bash
 python -m app.services.fraud_consumer
-4️⃣ Start the Dashboard
-Bash
+```
 
+### 4️⃣ Start the Dashboard
+
+```bash
 streamlit run frontend/dashboard.py
-5️⃣ Send Test Transactions (PowerShell)
-PowerShell
+```
 
+### 5️⃣ Send Test Transactions (PowerShell)
+
+```powershell
 1..7 | ForEach-Object {
   Invoke-RestMethod `
-    -Uri [http://127.0.0.1:8000/analyze](http://127.0.0.1:8000/analyze) `
+    -Uri http://127.0.0.1:8000/analyze `
     -Method POST `
     -ContentType "application/json" `
     -Body '{
@@ -123,33 +142,41 @@ PowerShell
       "v_features": [0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5]
     }'
 }
-🧪 Dataset
-Trained using the Credit Card Fraud Detection dataset (Kaggle).
+```
 
-Note: Dataset is not included in the repository due to size and licensing constraints.
+---
 
-🎯 Why This Project Matters
+## 🧪 Dataset
+
+* **Source:** Credit Card Fraud Detection Dataset (Kaggle)
+* **Note:** Dataset is **not included** in this repository due to size and licensing constraints
+
+---
+
+## 🎯 Why This Project Matters
+
 This project demonstrates:
 
-Event-driven system design
+* Event-driven system design
+* Real-time data streaming and processing
+* Stateful fraud detection rules
+* ML model deployment in a production-like pipeline
+* Observability through live dashboards
 
-Real-time data processing
+It closely mirrors how **real-world financial institutions** design and deploy fraud detection systems.
 
-Stateful rule evaluation
+---
 
-ML model deployment in a production-like pipeline
+## 📌 Future Improvements
 
-Observability through live dashboards
+* [ ] Additional fraud rules (geo-location, device fingerprinting)
+* [ ] Configurable rule thresholds
+* [ ] SHAP-based model explainability
+* [ ] Alerting and logging integrations
+* [ ] Persistent Kafka and Redis volumes
 
-It mirrors how real financial institutions design fraud detection systems.
+---
 
-📌 Future Improvements
-[ ] Additional fraud rules (geo-location, device mismatch)
+## 📄 License
 
-[ ] Configurable thresholds
-
-[ ] SHAP-based model explainability
-
-[ ] Alerting and logging integrations
-
-[ ] Persistent Kafka and Redis volumes
+This project is intended for **educational and demonstration purposes**.
